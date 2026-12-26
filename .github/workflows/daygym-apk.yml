@@ -16,6 +16,8 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: ''
       - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
       - run: npm ci
         working-directory: frontend
@@ -35,4 +37,4 @@ jobs:
           test -n "$APK"
           cp "$APK" DAYGYM-teste.apk
           sha256sum DAYGYM-teste.apk > DAYGYM-teste.apk.sha256
-          gh release create "daygym-test-${{ github.run_number }}" DAYGYM-teste.apk DAYGYM-teste.apk.sha256 --prerelease --title 'DAYGYM - versão de testes' --notes 'Primeira versão brasileira do DAYGYM. APK de testes baseado no openGym (AGPL). Compilado automaticamente; validação em aparelho físico pendente. Exporte um backup dos seus dados antes de trocar de versão.'
+          gh release create "daygym-test-${{ github.run_number }}" DAYGYM-teste.apk DAYGYM-teste.apk.sha256 --target "$GITHUB_SHA" --prerelease --title 'DAYGYM - versão de testes' --notes 'Primeira versão brasileira do DAYGYM. APK de testes baseado no openGym (AGPL). Compilado automaticamente; validação em aparelho físico pendente. Exporte um backup dos seus dados antes de trocar de versão.'

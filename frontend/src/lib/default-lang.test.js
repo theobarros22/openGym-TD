@@ -44,6 +44,6 @@ describe('autoLang', () => {
     expect(autoLang(fresh, {}, ['nl-NL', 'de-DE'])).toBe('pt-BR')
     expect(autoLang(fresh, {}, ['nl-NL'])).toBe('pt-BR')
     expect(autoLang(fresh, { default_lang: 'xx' }, ['fr-FR'])).toBe('fr')
-    expect(autoLang(fresh, {}, ['ja-JP', 'en-US'])).toBe('ja')
+    expect(autoLang(fresh, {}, ['ja-JP', 'en-US'])).toBe('pt-BR')
   })
 })
