@@ -6,7 +6,7 @@ import {
   dateLocale, descFor, exerciseNameFor, exerciseNameSearchText, getLang,
   instrFor, instrTranslated, setLang, t, tn,
 } from './i18n.js'
-import { _setDetails } from './i18n-core.js'
+import { _setDetails } from './i18n-core.ts'
 import { EXDB } from './exercises-data.js'
 import { printShell } from './print-doc.js'
 import fa from '../locales/fa.js'
@@ -26,7 +26,7 @@ describe('Persian language selection', () => {
     expect(LANGS.fa).toBe('فارسی')
     expect(RTL_LANGS.has('fa')).toBe(true)
     for (const tag of ['fa', 'fa-IR', 'fa_IR', 'FA-ir', 'fa-AF']) expect(matchLocale(tag)).toBe('fa')
-    expect(autoLang({ langAuto: true }, {}, ['fa-IR', 'en-US'])).toBe('fa')
+    expect(autoLang({ langAuto: true }, {}, ['fa-IR', 'en-US'])).toBe('pt-BR')
     expect(autoLang({ langAuto: true }, { default_lang: 'fa-IR' }, ['en-US'])).toBe('fa')
   })
 

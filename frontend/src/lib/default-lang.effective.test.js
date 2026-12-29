@@ -3,7 +3,7 @@
 // (rememberDefaultLang) that stands in for /api/config until it answers, so a boot does not flash
 // the browser's language first.
 import { beforeEach, describe, expect, it } from 'vitest'
-import { effectiveLang, rememberDefaultLang, browserLangs } from './default-lang.js'
+import { effectiveLang, rememberDefaultLang, browserLangs, rememberLangPick, langPick } from './default-lang.js'
 
 const auto = { lang: 'en', langAuto: true }
 
@@ -18,10 +18,10 @@ describe('effectiveLang', () => {
     expect(effectiveLang(null, null, ['it'])).toBe('en')
     expect(effectiveLang({ lang: '' }, null, [])).toBe('en')
   })
-  it('gives an unpicked copy the instance default, then the browser\'s language', () => {
+  it('gives an unpicked copy the instance default, then DAYGYM\'s pt-BR', () => {
     expect(effectiveLang(auto, { default_lang: 'fr' }, ['it'])).toBe('fr')
-    expect(effectiveLang(auto, { default_lang: '' }, ['it-IT'])).toBe('it')
-    expect(effectiveLang(auto, { default_lang: '' }, ['nl'])).toBe('en')
+    expect(effectiveLang(auto, { default_lang: '' }, ['it-IT'])).toBe('pt-BR')
+    expect(effectiveLang(auto, { default_lang: '' }, ['nl'])).toBe('pt-BR')
   })
   it('before the config is in, uses the default this device saw last', () => {
     rememberDefaultLang({ default_lang: 'fr' })
@@ -30,10 +30,29 @@ describe('effectiveLang', () => {
   it('reads a remembered "no default" as no default, not as unknown', () => {
     rememberDefaultLang({})
     expect(localStorage.getItem('gym_default_lang')).toBe('')
-    expect(effectiveLang(auto, null, ['it'])).toBe('it')
+    expect(effectiveLang(auto, null, ['it'])).toBe('pt-BR')
   })
   it('with nothing seen yet, shows the stored language unchanged until the config answers', () => {
     expect(effectiveLang({ lang: 'pt', langAuto: true }, null, ['it'])).toBe('pt')
+  })
+})
+
+describe('the first screen\'s pick (#1037)', () => {
+  it('outranks the instance default and the browser for a copy that never picked', () => {
+    rememberLangPick('pt-BR')
+    expect(langPick()).toBe('pt-BR')
+    expect(effectiveLang(auto, { default_lang: 'fr' }, ['it'])).toBe('pt-BR')
+    expect(effectiveLang(auto, null, ['it'])).toBe('pt-BR')
+  })
+  it('never beats a language picked in Settings (a signed-in account keeps its own)', () => {
+    rememberLangPick('de')
+    expect(effectiveLang({ lang: 'fr' }, null, [])).toBe('fr')
+  })
+  it('forgets junk', () => {
+    rememberLangPick('xx')
+    expect(langPick()).toBeNull()
+    localStorage.setItem('gym_lang_pick', 'nope')
+    expect(effectiveLang(auto, { default_lang: 'fr' }, [])).toBe('fr')
   })
 })
 

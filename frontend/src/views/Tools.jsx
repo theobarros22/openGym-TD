@@ -2,16 +2,17 @@ import { useMemo, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useStore } from '../store/useStore.js'
 import { countedS } from '../lib/counted-log.js'
-import { exOr } from '../lib/exercises.js'
+import { exOr } from '../lib/exercises.ts'
 import { t, tn, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
-import { fmtNum } from '../lib/format.js'
+import { fmtNum } from '../lib/format.ts'
 import Icon from '../components/Icon.jsx'
-import { Segmented, Stepper, TextField } from '../components/ui.jsx'
+import { Row, Section, Segmented, Stepper, TextField } from '../components/ui.jsx'
+import { formCopy } from '../lib/form-copy.ts'
 import { exercisePicker } from '../sheets.jsx'
-import { best1RM, formulaOf } from '../lib/onerm.js'
-import { lastBW, modeOf } from '../lib/history.js'
-import { dropGrid } from '../lib/plates.js'
-import { currentDbLoad } from '../lib/dumbbells.js'
+import { best1RM, formulaOf, e1rmSpread } from '../lib/onerm.ts'
+import { lastBW, modeOf } from '../lib/history.ts'
+import { dropGrid } from '../lib/plates.ts'
+import { currentDbLoad } from '../lib/dumbbells.ts'
 import { sexOf } from '../lib/strength-level.js'
 import { lengthUnitOf } from '../lib/measurements.js'
 import { distUnitOf, distLabel } from '../lib/distance.js'
@@ -61,6 +62,7 @@ export default function Tools() {
     <div className="hdr"><button className="iconbtn" data-back="/stats" onClick={() => nav('/stats')} aria-label={t('Stats')}><Icon name="chevronLeft" /></button>
       <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{t('Tools')}</h1>
         <div className="sub">{t('Calculators, already filled in from your log.')}</div></div></div>
+    <Section><Row icon="camera" title={formCopy().title} subtitle={formCopy().toolRow} accessory="chevron" onClick={() => nav('/form-check')} /></Section>
     <PercentCard S={S} lifts={lifts} unit={unit} formula={formula} />
     <RpeCard S={S} lifts={lifts} unit={unit} />
     <ScoresCard S={S} unit={unit} toKg={toKg} bwNow={bwNow} formula={formula} />
@@ -94,6 +96,8 @@ function useLift(S, lifts) {
 function PercentCard({ S, lifts, unit, formula }) {
   const L = useLift(S, lifts)
   const rows = percentTable(L.oneRm, { grid: L.grid, formula })
+  // The spread of the formulas around the best estimate (onerm.ts estimate1RMRange).
+  const spread = e1rmSpread(L.best, formula)
   return <section className="card tools-card" aria-labelledby="tools-pct">
     <h2 id="tools-pct" className="tools-h"><Icon name="calculator" />{t('% of your 1RM')}</h2>
     <LiftChips lifts={lifts} value={L.id} onPick={L.pick} onOther={L.other} />
@@ -101,7 +105,7 @@ function PercentCard({ S, lifts, unit, formula }) {
       <Stepper label={t('1RM ({0})', unit)} value={Math.round(L.oneRm * 10) / 10} step={unit === 'lb' ? 5 : 2.5} onChange={L.setOneRm} />
     </div>
     <div className="small dim" style={{ marginBottom: 8 }}>{L.best && !L.typed
-      ? t('Your best estimate, from {0} × {1}.', isoRun(fmtNum(L.best.w) + ' ' + unit), L.best.r)
+      ? t('Your best estimate, from {0} × {1}.', isoRun(fmtNum(L.best.w) + ' ' + unit), L.best.r) + (spread ? ' ' + t('The formulas say {0}.', isoRun(fmtNum(spread.low) + '–' + fmtNum(spread.high) + ' ' + unit)) : '')
       : t('Rounded down to what your plates can load.')}</div>
     <table className="reptable tools-table">
       <thead><tr><th scope="col">%</th><th scope="col">{t('Load')}</th><th scope="col">{t('About')}</th></tr></thead>

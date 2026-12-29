@@ -16,6 +16,8 @@ jobs:
           distribution: temurin
           java-version: '21'
       - uses: android-actions/setup-android@v3
+        with:
+          packages: ''
       - run: sdkmanager 'platforms;android-36' 'build-tools;36.0.0'
       - run: npm ci
         working-directory: frontend
@@ -27,12 +29,25 @@ jobs:
           VITE_MOBILE: '1'
       - run: chmod +x gradlew && ./gradlew :app:assemblePlayDebug --no-daemon
         working-directory: frontend/android
+      # Gradle's debug key is new on every runner; re-sign with the fixed key so updates install over the last APK.
+      - name: Sign with the DAYGYM key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.DAYGYM_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.DAYGYM_KEYSTORE_PASSWORD }}
+          CERT_SHA256: 8e9ace8bad4959beaf1a40334a0ded45b7a5c5a0b8793340fbbcff7762738637
+        run: |
+          APK=$(find frontend/android/app/build/outputs/apk/play/debug -name '*.apk' | head -1)
+          test -n "$APK"
+          KS="$RUNNER_TEMP/daygym.p12"
+          trap 'rm -f "$KS"' EXIT
+          printf %s "$KEYSTORE_BASE64" | base64 -d > "$KS"
+          APKSIGNER="$ANDROID_HOME/build-tools/36.0.0/apksigner"
+          "$APKSIGNER" sign --ks "$KS" --ks-key-alias daygym --ks-pass env:KEYSTORE_PASSWORD --out DAYGYM-teste.apk "$APK"
+          "$APKSIGNER" verify --print-certs DAYGYM-teste.apk | tee certs.txt
+          grep -q "certificate SHA-256 digest: $CERT_SHA256" certs.txt
       - name: Publish test APK
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          APK=$(find frontend/android/app/build/outputs/apk/play/debug -name '*.apk' | head -1)
-          test -n "$APK"
-          cp "$APK" DAYGYM-teste.apk
           sha256sum DAYGYM-teste.apk > DAYGYM-teste.apk.sha256
-          gh release create "daygym-test-${{ github.run_number }}" DAYGYM-teste.apk DAYGYM-teste.apk.sha256 --prerelease --title 'DAYGYM - versão de testes' --notes 'Primeira versão brasileira do DAYGYM. APK de testes baseado no openGym (AGPL). Compilado automaticamente; validação em aparelho físico pendente. Exporte um backup dos seus dados antes de trocar de versão.'
+          gh release create "daygym-test-${{ github.run_number }}" DAYGYM-teste.apk DAYGYM-teste.apk.sha256 --target "$GITHUB_SHA" --prerelease --title 'DAYGYM - versão de testes' --notes 'APK de testes do DAYGYM, baseado no openGym (AGPL), com assinatura fixa: as próximas versões instalam por cima desta. Quem tem o daygym-test-2 ou anterior precisa desinstalar uma vez, o que apaga os dados do app. Compilado automaticamente; validação em aparelho físico pendente. Exporte um backup dos seus dados antes de trocar de versão.'
