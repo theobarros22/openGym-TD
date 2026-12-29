@@ -6,7 +6,8 @@ import { exOr } from '../lib/exercises.ts'
 import { t, tn, exerciseNameFor, exerciseNameClass } from '../lib/i18n.js'
 import { fmtNum } from '../lib/format.ts'
 import Icon from '../components/Icon.jsx'
-import { Segmented, Stepper, TextField } from '../components/ui.jsx'
+import { Row, Section, Segmented, Stepper, TextField } from '../components/ui.jsx'
+import { formCopy } from '../lib/form-copy.ts'
 import { exercisePicker } from '../sheets.jsx'
 import { best1RM, formulaOf, e1rmSpread } from '../lib/onerm.ts'
 import { lastBW, modeOf } from '../lib/history.ts'
@@ -61,6 +62,7 @@ export default function Tools() {
     <div className="hdr"><button className="iconbtn" data-back="/stats" onClick={() => nav('/stats')} aria-label={t('Stats')}><Icon name="chevronLeft" /></button>
       <div style={{ flex: 1, marginInlineStart: 12 }}><h1>{t('Tools')}</h1>
         <div className="sub">{t('Calculators, already filled in from your log.')}</div></div></div>
+    <Section><Row icon="camera" title={formCopy().title} subtitle={formCopy().toolRow} accessory="chevron" onClick={() => nav('/form-check')} /></Section>
     <PercentCard S={S} lifts={lifts} unit={unit} formula={formula} />
     <RpeCard S={S} lifts={lifts} unit={unit} />
     <ScoresCard S={S} unit={unit} toKg={toKg} bwNow={bwNow} formula={formula} />
