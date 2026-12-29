@@ -4458,6 +4458,7 @@ button.wl-summary{width:100%;padding:0 0 10px;text-align:start;border-radius:var
 .fcheck [hidden]{display:none}
 .fc-tabs{margin-bottom:12px}
 .fc-pick{gap:8px}
+.fcheck .card .chip:not(.on){background:var(--surface-2)}
 .fc-pick .chip{padding:10px 14px;font-size:var(--fs-body)}
 .fc-view{margin:0 0 6px;font-size:var(--fs-title2);font-weight:600;letter-spacing:-.02em}
 .fc-list{margin:0;padding-inline-start:20px;display:flex;flex-direction:column;gap:6px;line-height:1.4}
